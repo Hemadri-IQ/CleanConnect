@@ -107,8 +107,12 @@ async function isAuthorizedStaff(
 }
 
 function base64ToBytes(b64: string): Uint8Array {
-  const binary = Buffer.from(b64, "base64");
-  return new Uint8Array(binary.buffer, binary.byteOffset, binary.byteLength);
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
 }
 
 /** Checks whether the Python YOLO/OpenCV inference service is configured and reachable. */
@@ -133,7 +137,7 @@ export const getWasteCvServiceStatus = createServerFn({ method: "GET" })
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
+    const timer = setTimeout(() => controller.abort(), 10000);
     try {
       const headers: Record<string, string> = {};
       if (apiKey) headers["X-API-Key"] = apiKey;
@@ -269,6 +273,14 @@ export const analyzeComplaintImage = createServerFn({ method: "POST" })
       });
 
       if (!resp.ok) {
+        if (resp.status === 401) {
+          return {
+            ok: false,
+            code: "SERVICE_UNAVAILABLE",
+            message:
+              "CV service rejected the API key (401). Make sure WASTE_CV_API_KEY in Vercel matches CV_API_KEY on Render exactly.",
+          };
+        }
         let detail = `HTTP ${resp.status}`;
         try {
           const errBody = (await resp.json()) as { detail?: string };

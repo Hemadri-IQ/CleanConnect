@@ -7,7 +7,6 @@ import { GoogleButton } from "@/components/app/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -79,14 +78,14 @@ function AuthPage() {
 
   async function google() {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (result.redirected) return;
-    setBusy(false);
-    if (result.error) {
-      toast.error("Google sign-in did not complete. Please try again.");
-      return;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/dashboard` },
+    });
+    if (error) {
+      setBusy(false);
+      toast.error(error.message || "Google sign-in did not complete. Please try again.");
     }
-    await navigate({ to: "/dashboard", replace: true });
   }
 
   return (
