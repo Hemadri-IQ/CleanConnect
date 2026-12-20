@@ -30,3 +30,17 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Computer vision service
+cv-service/.venv/
+cv-service/models/*.pt
+cv-service/.env
+cv-service/__pycache__/
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# Local community SQLite store (fallback before Supabase migration)
+.community-data/

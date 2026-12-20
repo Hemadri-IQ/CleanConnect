@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: clean-connect-cv-service
+    runtime: docker
+    rootDir: cv-service
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: CV_MODEL_PATH
+        value: /app/models/yolo11n.pt
+      - key: CV_MODEL_NAME
+        value: yolo11n-coco-waste-filtered
+      - key: CV_MODEL_VERSION
+        value: 11.0.0
+      - key: CV_API_KEY
+        generateValue: true
+      - key: CV_CONF_THRESHOLD
+        value: "0.25"
+      - key: CV_IOU_THRESHOLD
+        value: "0.45"

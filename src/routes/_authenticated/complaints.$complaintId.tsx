@@ -21,6 +21,7 @@ import {
   WasteCategory,
   RouteError,
 } from "@/components/app/bits";
+import { AiWasteAnalysisPanel } from "@/components/app/ai-waste-analysis";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -125,6 +126,14 @@ function ComplaintPage() {
             </div>
           </section>
 
+          {!c.limited && (role === "admin" || (role === "employee" && isAssignee)) && report.length > 0 ? (
+            <AiWasteAnalysisPanel
+              complaintId={c.id}
+              complaintCode={c.code}
+              originalImageUrl={report[0]?.url ?? null}
+            />
+          ) : null}
+
           {before.length > 0 || after.length > 0 ? (
             <section className="surface p-5">
               <h2 className="text-lg font-semibold">Before and after cleaning</h2>
@@ -197,7 +206,7 @@ function ComplaintPage() {
             <h2 className="text-lg font-semibold">Details</h2>
             <p className="mt-1 text-sm text-muted-foreground">{STATUS_META[c.status].hint}</p>
             <dl className="mt-4 space-y-4 text-sm">
-              <Detail icon={MapPin} label={categoryLabel(c.location_category)}>
+              <Detail icon={MapPin} label={categoryLabel(c.location_category, c.location_name)}>
                 {formatLocation(c)}
                 {c.limited ? null : c.latitude !== null && c.longitude !== null ? (
                   <a
